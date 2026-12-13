@@ -993,6 +993,25 @@ Também gasta memória e tempo de carga, com centenas de itens.
   - `.3dsx` completo: sem restos em `tmp`.
 - Os `scnexp-*` (cache de cenas convertidas) continuam: são cache, pequenos.
 
+### 5.23 Editor 2D: arrastar a visão e a ferramenta de mover (13/12; só diagnóstico, nada mudado)
+Reproduzido no editor de Linux (Xvfb), com uma cópia do jogo, em `talk_area.tscn`. O código de arrastar a visão e o da ferramenta de mover são os do 2.1 original; nossas mudanças no editor 2D não mexem neles.
+1. **Botão do meio (e a mão, e Espaço+arrastar) não move a visão.**
+   - O 2.1 só deixa mover a visão dentro de uma área: o conteúdo da cena mais uma "tela" (`display/width` x `display/height`) de margem em volta.
+   - Quando essa área cabe inteira no viewport, a barra de rolagem daquele eixo some e a visão fica presa.
+   - Com a tela do jogo de 200x240, uma cena pequena dá uns 600x720. Num editor de ~1080 px de largura com zoom 100%, a visão não anda na horizontal; com zoom maior, volta a andar.
+   - Testado: sem zoom, nada se move; com zoom, só o eixo que passou do viewport andou.
+   - O Godot 4 não tem esse limite: arrastar muda o deslocamento da visão livremente, e as barras só se ajustam a ele.
+2. **Ferramenta de mover (setas em cruz, W) criando retângulo de seleção.**
+   - Ela move a seleção do editor. Se a seleção está vazia, age como a seta de seleção (o Godot 4 faz igual), e arrastar no vazio cria o retângulo.
+   - O problema é que o inspetor continua mostrando um node que não está selecionado:
+     - logo depois de abrir a cena (o inspetor mostra a raiz, mas a seleção está vazia);
+     - depois de clicar no vazio com a seta (a seleção esvazia, o inspetor mantém o node).
+   - Com o node clicado no painel Cena ou no viewport, a ferramenta move normalmente.
+   - A mão (Modo Panorâmico) move a visão, não o node; nos testes ela nunca criou retângulo.
+- **Possíveis correções (o usuário decide):**
+  - (a) Mover a visão livre como no Godot 4.
+  - (b) A ferramenta de mover usa o node do inspetor quando a seleção está vazia, ou a seleção e o inspetor passam a andar juntos (abrir a cena seleciona a raiz; clicar no vazio limpa os dois).
+
 ### 5.5 Receita recomendada para inimigos (lado do jogo)
   - a mesma do player: `CollisionGrid2D`, entrada sem polling e timers por contador;
   - IA a cada poucos quadros;
